@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>ORGANIZAÇÃO DE OBJETOS - PROFª ADRIANA</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body { 
+            font-family: 'Arial', sans-serif; 
+            text-align: center; 
+            background: #F1F8E9; 
+            display: flex; 
+            flex-direction: column;
+            height: 100vh; 
+            overflow: hidden; 
+            text-transform: uppercase; 
+        }
+
+        header {
+            background: #2E7D32;
+            color: white;
+            height: 6vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            gap: 20px;
+            padding: 2vh;
+            justify-content: center;
+            align-items: center;
+            min-height: 0;
+        }
+
+        .tabela-container {
+            flex: 2;
+            background: white;
+            border-radius: 20px;
+            border: 0.8vh solid #4CAF50;
+            padding: 2vh;
+            height: 85vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        table { width: 100%; height: 70%; border-collapse: collapse; }
+        th, td { border: 0.3vh solid #ccc; width: 25%; position: relative; }
+        th { background: #f9f9f9; font-size: 1.8vh; color: #333; }
+        .row-label { font-weight: bold; font-size: 2vh; background: #f1f1f1; }
+
+        .slot {
+            width: 100%; height: 100%; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .banco-objetos {
+            flex: 1; background: white; border-radius: 20px;
+            border: 0.8vh solid #2E7D32; padding: 2vh; height: 85vh;
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 1vh; overflow-y: auto; align-content: start;
+        }
+
+        .item {
+            cursor: pointer; border: 0.3vh solid #eee; border-radius: 12px;
+            background: #fff; display: flex; align-items: center;
+            justify-content: center; transition: 0.2s; aspect-ratio: 1/1;
+        }
+
+        .item.selected { border-color: #2E7D32; background: #E8F5E9; transform: scale(1.1); }
+        .p { font-size: 3vh; } .m { font-size: 5vh; } .g { font-size: 8vh; }
+
+        button {
+            padding: 1.5vh 3vh; background: #2E7D32; color: white;
+            border: none; border-radius: 10px; font-weight: bold;
+            font-size: 2vh; cursor: pointer; box-shadow: 0 0.5vh #1B5E20;
+        }
+
+        /* --- ESTILO DA JANELA MODAL (POP-UP) --- */
+        #modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); display: none;
+            justify-content: center; align-items: center; z-index: 100;
+        }
+
+        .modal-content {
+            background: white; padding: 3vh; border-radius: 30px;
+            width: 90%; max-width: 450px; border: 1vh solid #4CAF50;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            animation: surge 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes surge {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .relatorio-caixa {
+            background: #f9f9f9; border: 1px solid #ddd;
+            margin: 2vh 0; padding: 1vh; max-height: 20vh;
+            overflow-y: auto; text-align: left; font-size: 1.6vh;
+            border-radius: 10px;
+        }
+
+        .relatorio-item { padding: 5px; border-bottom: 1px solid #eee; }
+
+        footer { height: 4vh; background: #f1f1f1; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+    <header>PROFª ADRIANA BETT TEREBINTO</header>
+
+    <main>
+        <div class="tabela-container">
+            <h2 style="font-size: 2.2vh; color: #2E7D32;">CLIQUE NO ITEM E DEPOIS NA TABELA</h2>
+            <table>
+                <tr><th>COR / TAM.</th><th>PEQUENO</th><th>MÉDIO</th><th>GRANDE</th></tr>
+                <tr><td class="row-label" style="color: blue;">AZUL</td>
+                    <td><div class="slot" data-cor="AZUL" data-tam="p"></div></td>
+                    <td><div class="slot" data-cor="AZUL" data-tam="m"></div></td>
+                    <td><div class="slot" data-cor="AZUL" data-tam="g"></div></td>
+                </tr>
+                <tr><td class="row-label" style="color: #fbc02d;">AMARELO</td>
+                    <td><div class="slot" data-cor="AMARELO" data-tam="p"></div></td>
+                    <td><div class="slot" data-cor="AMARELO" data-tam="m"></div></td>
+                    <td><div class="slot" data-cor="AMARELO" data-tam="g"></div></td>
+                </tr>
+                <tr><td class="row-label" style="color: #e91e63;">ROSA</td>
+                    <td><div class="slot" data-cor="ROSA" data-tam="p"></div></td>
+                    <td><div class="slot" data-cor="ROSA" data-tam="m"></div></td>
+                    <td><div class="slot" data-cor="ROSA" data-tam="g"></div></td>
+                </tr>
+            </table>
+            <button onclick="conferir()">CONFERIR TUDO</button>
+        </div>
+
+        <div class="banco-objetos" id="banco"></div>
+    </main>
+
+    <div id="modal-overlay">
+        <div class="modal-content">
+            <h2 id="modal-titulo">RESULTADO</h2>
+            <div class="relatorio-caixa" id="relatorio-lista"></div>
+            <button onclick="fecharModal()" style="background: #4CAF50; width: 100%;">FECHAR</button>
+        </div>
+    </div>
+
+    <footer>MATERIAL PEDAGÓGICO - © 2026</footer>
+
+    <script>
+        const dados = [
+            {e: "🔵", cor: "AZUL", tam: "p", n: "Círculo Azul"}, {e: "🐬", cor: "AZUL", tam: "m", n: "Golfinho Azul"}, {e: "🐳", cor: "AZUL", tam: "g", n: "Baleia Azul"},
+            {e: "🟡", cor: "AMARELO", tam: "p", n: "Círculo Amarelo"}, {e: "🍌", cor: "AMARELO", tam: "m", n: "Banana"}, {e: "☀️", cor: "AMARELO", tam: "g", n: "Sol"},
+            {e: "🌸", cor: "ROSA", tam: "p", n: "Flor Rosa"}, {e: "🦩", cor: "ROSA", tam: "m", n: "Flamingo"}, {e: "💖", cor: "ROSA", tam: "g", n: "Coração Rosa"}
+        ];
+
+        let itemSelecionado = null;
+
+        function criarBanco() {
+            const banco = document.getElementById('banco');
+            dados.sort(() => Math.random() - 0.5).forEach((item, i) => {
+                let div = document.createElement('div');
+                div.className = `item ${item.tam}`;
+                div.innerText = item.e;
+                div.dataset.cor = item.cor;
+                div.dataset.tam = item.tam;
+                div.dataset.nome = item.n;
+                div.onclick = () => {
+                    if (itemSelecionado) itemSelecionado.classList.remove('selected');
+                    itemSelecionado = div;
+                    div.classList.add('selected');
+                };
+                banco.appendChild(div);
+            });
+        }
+
+        document.querySelectorAll('.slot').forEach(slot => {
+            slot.onclick = () => {
+                if (itemSelecionado) {
+                    if (slot.children.length > 0) document.getElementById('banco').appendChild(slot.firstChild);
+                    slot.appendChild(itemSelecionado);
+                    itemSelecionado.classList.remove('selected');
+                    itemSelecionado = null;
+                } else if (slot.children.length > 0) {
+                    document.getElementById('banco').appendChild(slot.firstChild);
+                }
+            };
+        });
+
+        function conferir() {
+            let acertos = 0;
+            let totalColocados = 0;
+            let relatorioHtml = "";
+            const slots = document.querySelectorAll('.slot');
+            
+            slots.forEach(slot => {
+                const item = slot.firstChild;
+                const metaCor = slot.dataset.cor;
+                const metaTam = slot.dataset.tam;
+
+                if (item) {
+                    totalColocados++;
+                    const ehCorreto = item.dataset.cor === metaCor && item.dataset.tam === metaTam;
+                    if (ehCorreto) {
+                        acertos++;
+                        relatorioHtml += `<div class="relatorio-item">✅ <b>${item.dataset.nome}</b>: NO LUGAR CERTO!</div>`;
+                    } else {
+                        relatorioHtml += `<div class="relatorio-item" style="color:red">❌ <b>${item.dataset.nome}</b>: LUGAR ERRADO.</div>`;
+                    }
+                }
+            });
+
+            if (totalColocados < dados.length) {
+                relatorioHtml += `<div class="relatorio-item" style="color:orange">⚠️ VOCÊ ESQUECEU ${dados.length - totalColocados} ITENS NO BANCO!</div>`;
+            }
+
+            document.getElementById('relatorio-lista').innerHTML = relatorioHtml || "NENHUM ITEM FOI COLOCADO NA TABELA.";
+            document.getElementById('modal-titulo').innerText = acertos === dados.length ? "🌟 NOTA 10! 🌟" : "CONTINUE TENTANDO!";
+            document.getElementById('modal-overlay').style.display = 'flex';
+        }
+
+        function fecharModal() { document.getElementById('modal-overlay').style.display = 'none'; }
+
+        criarBanco();
+    </script>
+</body>
+</html>
